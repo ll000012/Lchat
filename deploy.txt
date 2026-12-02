@@ -1,0 +1,131 @@
+
+ ⛅️ wrangler 4.152.0
+────────────────────
+Uploading... (9/9)
+✨ Success! Uploaded 0 files (9 already uploaded) (0.53 sec)
+
+✨ Uploading _headers
+✨ Compiled Worker successfully
+✨ Uploading Worker bundle
+🌎 Deploying...
+✨ Deployment complete! Take a peek over at https://d3998570.luojf.pages.dev
+
+===== 2026-11-26 引用回复 + 撤回重编辑 =====
+生产迁移：20261126-sso-devices.up.sql（bookmark 0000012d-00000006-0000512f-adef1d95b1d9b8c8fe05593ea349ae60）
+生产迁移：20261126-message-reply-reedit.up.sql（bookmark 0000012d-0000000c-0000512f-6644c8fd3c3c1048333061d0f4a7fe56）
+预览部署：13147d48-7df3-4507-9d21-a20c0a117234 https://13147d48.luojf.pages.dev
+生产部署：2a51d601-16f2-4b24-943f-710fd50f5d3a https://2a51d601.luojf.pages.dev
+回滚目标：d3998570-8d10-4380-99ed-901bd51b3f40 https://d3998570.luojf.pages.dev
+迁移前备份：backups/luojf-chat-20261126-before-reply-reedit.sql
+迁移后备份：backups/luojf-chat-20261126-post-migration.sql
+测试后数据基线：18 users / 379 messages / 18 conversations
+
+===== 2026-11-26 前端缓存修复 =====
+生产部署：ea8ef563 https://ea8ef563.luojf.pages.dev
+修复：app.js/style.css/theme.js 版本号更新为 20261126-1；根 HTML 增加 no-cache
+验证：luojf.pages.dev 与 luojf.cc.cd 均返回新版本资源
+
+===== 2026-11-26 推送系统 HMS + UnifiedPush =====
+D1 迁移：migrations/20261126-push-devices.up.sql（push_devices，迁移前 18/379/18，迁移后仍 18/379/18）
+迁移前备份：backups/luojf-chat-20261126-before-push.sql
+生产部署：42a36166（首次后端）→ 2b8bd7a9（最新）
+APK：versionCode 2 / versionName 1.1，release/LChat-1.1-push.apk，5,138,456 B，沿用原签名
+前端资源版本：20261126-2
+已验证：/api/push/devices 未登录返回 401；临时账号登记/查询/注销通过后已清理，push_devices=0
+待完成：华为 AGC agconnect-services.json + HMS_CLIENT_ID/SECRET；P20 真机通知测试；其他品牌未验证
+补充：717979f9 已部署（不打印 HMS 错误详情，避免日志带 token）；生产 /api/push/devices 未登录 401，首页 Cache-Control no-cache，app.js?v=20261126-2
+
+===== 2026-11-26 通知改为应用内 ntfy =====
+APK：versionCode 3 / versionName 1.2，release/LChat-1.2-ntfy.apk，5,548,538 B，SHA-256 5700D1DF7BD0EB3E9B4911FA61A1FF6A14B493FDA7EB0AF96C1A72BAB5BCE0F8，沿用原签名
+改动：LChatNtfyService（前台 WebSocket 长连接）、LChatBootReceiver、LChatPushPlugin 不再要求 UnifiedPush 分发器、Manifest/Gradle/前端文案
+前端资源版本：20261126-3；生产部署 2610f236；luojf.cc.cd 已返回 app.js?v=20261126-3
+协议验证：ntfy.sh POST JSON + wss 订阅收到 event=message，message 内含 lchat_message JSON；HTTP 200
+待完成：P20 未连接 adb，APK 未真机安装；应用内通知在锁屏/后台/重启/断网重连未真机验证；HMS 仍缺 AGC 和服务端密钥
+
+
+===== 2026-11-27 恢复 UnifiedPush + 一键安装 ntfy =====
+APK：versionCode 4 / versionName 1.3，release/LChat-1.3-ntfy-installer.apk，12,369,061 B，SHA-256 6B4D2DABEF4332BB173EEB2B18DCC88A41629563D1872DC316BC787206BC8B80，沿用原签名
+改动：删除 1.2 应用内 ntfy 长连接（LChatNtfyService/LChatBootReceiver 及前台服务权限）；恢复 UnifiedPush.getDistributors/register；内置官方 ntfy 1.25.2 F-Droid APK（SHA-256 8A1075C0963CAA1E0DC404996531BC641CB2B982F92A4BC692D4999F9EB53F39，签名 6e145d...）；新增 installDistributor/openDistributor 和 REQUEST_INSTALL_PACKAGES/FileProvider 安装流程
+前端资源版本：20261126-5；生产部署 3e4ad8b5；luojf.cc.cd 已返回 app.js?v=20261126-5，含“一键安装通知组件”
+限制：普通应用不能静默安装第三方 APK，系统安装确认页必须点一次；ntfy 首次安装后需打开一次激活；P20 未连接 adb，未真机验证
+
+===== 2026-11-27 修复推送目标匹配 =====
+问题：getPushTargets 原 SQL 用 sessions.device_id = push_devices.device_id 严格匹配；当前 active session 的 device_id 为空，导致有 push_devices 行但推送目标为 0。
+修复：改为 JOIN sessions ON user_id 且 status='active'，不再要求 device_id 相等；已部署 Worker 55df2d20。
+验证：生产 push_devices 有 1 条 unifiedpush 记录；修正后的等价 SQL 能匹配到该用户；直接向 endpoint POST 返回 HTTP 200。
+
+===== 2026-12-02 多媒体升级 阶段 1-2 =====
+阶段1：docs\多媒体升级-阶段1-技术实施计划.md（现状核查 + 2 个待定 + 5 个技术冲突）
+阶段2：migrations\20261202-media-foundation.up.sql / .down.sql（7 张新表 + users.avatar_media_id，未改现有表）
+        public\_worker.js 新增 mediaStorage 适配层、/api/media/upload、/api/media/:id/token、/api/media/:id/view
+        本地 wrangler pages dev + 模拟 R2 实测通过：越权 404、未过审 423、伪造凭证 403、伪 PNG 415、超限 413、语音时长校验
+        生产未部署、生产 D1 未执行 Migration（等 R2 开通或 Supabase 凭据）
+        验收记录：docs\多媒体升级-阶段2-存储接入与验收.md
+
+===== 2026-12-02 阶段 2 生产部署（Supabase Storage）=====
+存储：Supabase Storage 项目 wtremlnxbynnycsxivxk，私有桶 chat-images / chat-voices / avatars
+Secret：SUPABASE_SERVICE_ROLE_KEY、MEDIA_SIGNING_KEY 已写入 Pages 生产环境（加密存储）
+D1 迁移：migrations/20261202-media-foundation.up.sql 已 --remote 执行（7 表 + users.avatar_media_id，共 35 表）
+生产部署：973d2c05 https://luojf.cc.cd
+验收（真实账号 id43/44 + 会话30）：
+  upload 201 → 桶内对象 70B image/png → token 200 → view 200 且 SHA-256 一致
+  同会话他人 423 审核中 / 伪造凭证 403 / 无凭证 401 / 伪装 PNG 415
+清理：测试用户、会话、media_files、friendships、sessions 全删；桶内对象已删（list=[]）
+现状：后端已上线，前端未接（阶段3未做）；图片检测方案未定；30天清理 Cron 未实现
+安全提醒：SUPABASE_SERVICE_ROLE_KEY 曾在对话中明文出现，建议轮换后更新 Secret
+----
+
+===== 2026-12-02 阶段 3 图片消息 + 纯规则审核 =====
+检测：纯规则（容器头解析）——动图/单边<16px/>8192px/像素>1200万/宽高比>8:1 拒收；HEIC 无法解析置 pending_review
+新增：POST /api/media/:id/report（举报即降级，其他人 423）
+消息：POST /api/conversations/:id/messages 支持 mediaId，自动补 [图片] 占位；MESSAGE_SELECT 挂 media；撤回同步删对象
+前端：工具栏图片按钮 + 上传进度气泡 + 凭证取流渲染 + 全屏预览；资源版本 20261202-1
+生产部署：a68d7033
+生产验收（临时账号 45/46，会话 31）：上传 201 normal 411B → 发消息 201 → 接收方 token 200 / view 200 且 SHA-256 一致
+清理：Supabase 对象删除 200；media_files / messages / 会话 / 账号全部归零
+未做：闪照、语音、头像、审核后台、30 天清理、Supabase 保活
+记录：docs\多媒体升级-阶段3-图片消息与规则审核.md
+----
+
+===== 2026-12-02 阶段 4-7 闪照/语音/头像/审核/清理 =====
+闪照：/media/:id/open + /view（专用一次性凭证）+ /destroy；3 秒客户端销毁；普通 token 接口对闪照 400
+语音：工具栏录音（webm/ogg/mp4 回退），59 秒上限，服务端时长与文件头校验，<audio> 播放走短时凭证
+头像：mediaType=avatar 上传 + /me/avatar 绑定 + /users/:id/avatar 登录读取；消息/会话/好友/群成员/个人页优先显示图片
+审核后台：/moderation/queue + /moderation/:id/approve|reject；审核员可读待审文件，普通成员 423；我的页新增“内容审核”卡片
+维护 Worker：lchat-media-maintenance（cron 0 18 * * *），30 天清理 + 闪照会话过期 + Supabase 保活 + system_maintenance_logs
+Pages 部署：55bc021d（资源版本 20261202-2）
+生产验收（临时账号 47/48，会话 32）：闪照 201/open/200/二次 410；语音 201/[语音]；头像绑定 + 他人读取 200；
+  HEIC 待审 201 pending_review → 普通成员 423 → 队列可见 → approve 后 200；测试数据与对象已清理
+未验证：workers.dev 在本机网络不可达，维护 Worker 手动 /run 未跑通；真机录音与闪照动画需人工点验
+记录：docs\多媒体升级-阶段4-7-闪照语音头像审核与维护.md
+----
+
+[2026-12-02] 修复媒体播放/查看故障（根因：全局 CSP 拦截 blob 资源）
+- 现象：用户端语音无法播放、图片无法查看；服务端 token/view 接口此前已实测 200。
+- 根因：public/_headers 中 img-src 仅 'self'（拦截 blob 图片），无 media-src（回退 default-src 拦截 blob 音频），microphone=() 禁止录音。
+- 修复：img-src 'self' blob: data:；新增 media-src 'self' blob:；microphone=(self)。
+- 验证：生产域名真实 Chromium 下 IMG_OK、audio loadedmetadata/readyState=4/error=0、无媒体相关 CSP 违规；临时自检页已删除。
+- 部署：2323468c（修复）→ f43e7d7b（清理临时文件后的最终版本）；资源版本 20261202-3。
+- 文档：docs/多媒体升级-媒体播放修复-CSP.md
+
+[2026-12-02] 聊天记录管理与群聊解散/加入退出（增量升级）
+- 个人侧：清空单个会话、批量清空（≤50，部分失败明细）、选择性删除单条/多条消息（≠撤回，不影响对方）。
+- 群聊：群主软解散（保留历史/成员/媒体，解散后发消息 410）、按 10 位群号加入、成员退出、群主退出自动转让或最后一人转软解散、已解散群从列表移除。
+- 数据：conversations 新增 status/dissolved_at/dissolved_by；新增 conversation_clear_states、message_user_states、chat_operation_logs；查询层做个人可见性过滤，绝不删共享 messages/media_files/Supabase 对象。
+- 权限：全部在 Worker 校验（D1 无 RLS）；解散/封禁/容量/成员校验；管理接口解散后拒绝；审计只记行为与数量。
+- 迁移：本地与生产均已执行 20261203-chat-management.up.sql；生产部署前备份 backup-20261202-2343.sql。
+- 验证：本地真实 HTTP+Cookie 双/三账号全用例通过；Edge headless 真实浏览器 UI 无 console error，解散态/批量/多选/退出均正常；共享 media_files 在个人删除后保持 active。
+- 部署：09652e5d；资源版本 20261203-1；生产 /api/health 正常，新路由未登录返回 401。
+- 记录：docs\聊天记录管理与群聊生命周期-实施与验收.md
+
+[2026-12-03] L火花双向好友互动系统（增量升级）
+- 规则：仅双向好友私聊；双方各自开启；连续 3 个自然日双方均发有效消息初次点亮；每日最多 +1；当日缓冲；按原天数分档窗口；窗口内启动 3 天重燃，恢复原天数 +3；断一天清零；熄灭后重走 3 天。
+- 时区：Asia/Shanghai（UTC+8），全部服务端时间；前端只做显示。
+- 数据：新增 chat_sparks / chat_spark_daily_activity / chat_spark_settings / chat_spark_events；迁移 20261202-l-spark.up.sql；生产 38→42 表。
+- 服务：public/spark-core.js 纯状态机；public/spark-service.js D1/好友校验/每日 upsert/幂等/事件；消息发送响应新增 spark；新增 GET /api/sparks/:id、POST /api/sparks/:id/toggle。
+- 前端：私聊头部火花 chip、聊天菜单入口、7 态详情弹窗、双方开关、初次点亮/重燃/恢复/升级动画、暗色与移动端适配。
+- 定时：维护 Worker 先 reconcileAllSparks 再媒体清理；cron 0 18 * * * → 5 16 * * *（北京时间 00:05）。
+- 迁移/部署：生产备份 backup-20261203-0037-pre-spark.sql；生产迁移成功；Pages f5e808bc，资源版本 20261203-2；维护 Worker 026446f8-66e7-43aa-bbd0-97bbc6b14c4c。
+- 验证：纯状态机 19 项通过；本地 HTTP 覆盖群聊忽略、并发只 +1、重复 clientId、29→30 等级、开关暂停/不补算、单边好友停止、窗口边界、20 天重燃 23 天；维护 Worker /run 实际推进熄灭；生产临时双账号验证双向计数与未登录 401，测试数据已清理。
+- 记录：docs\L火花-双向好友互动系统-实施与验收.md
+----

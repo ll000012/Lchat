@@ -1,0 +1,16 @@
+#:schema node_modules/wrangler/config-schema.json
+# Pages 项目名：部署后地址为 https://luojf.pages.dev
+name = "luojf"
+pages_build_output_dir = "public"
+compatibility_date = "2026-10-01"
+
+[vars]
+SUPABASE_URL = "https://wtremlnxbynnycsxivxk.supabase.co"
+# 密码哈希迭代次数；免费计划建议 25000
+PBKDF2_ITERATIONS = "25000"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "luojf-chat"
+# 运行 `npx wrangler d1 create luojf-chat` 后，把输出的 UUID 填到这里
+database_id = "86b7ec5b-0da2-423e-8da3-c3bac1560e13"

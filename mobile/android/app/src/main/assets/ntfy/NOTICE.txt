@@ -1,0 +1,8 @@
+ntfy Android v1.25.2 (F-Droid release)
+Source: https://github.com/binwiederhier/ntfy-android
+Copyright (C) Philipp C. Heckel and contributors
+Licensed under the Apache License, Version 2.0 (see LICENSE in this folder).
+
+This APK is bundled unmodified only to install the UnifiedPush distributor
+that LChat uses for notifications. It is not part of LChat and can be
+uninstalled independently.

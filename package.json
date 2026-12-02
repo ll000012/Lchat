@@ -1,0 +1,24 @@
+{
+  "name": "luojf-lchat",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "description": "L 风格的多人文字聊天网站，部署在 Cloudflare Pages + D1",
+  "scripts": {
+    "dev": "wrangler pages dev",
+    "deploy": "wrangler pages deploy",
+    "db:local": "wrangler d1 execute luojf-chat --local --file=./schema.sql",
+    "db:remote": "wrangler d1 execute luojf-chat --remote --file=./schema.sql",
+    "check": "node --check public/app.js && node --check public/_worker.js"
+  },
+  "devDependencies": {
+    "wrangler": "4.152.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261019.1": true
+  }
+}

@@ -1,0 +1,9 @@
+t1 "translate(512,512) scale(0.52) translate(-512,-512)" -> 9.6
+t2 "translate(512,440) scale(0.90) translate(-512,-512)" -> 28.5
+t3 "translate(512,440)" -> 6.3
+t4 "scale(0.52)" -> 9.6
+t5 "translate(512,512) scale(0.52)" -> 9.6
+t6 "translate(512,440) scale(0.52)" -> 9.6
+t7 "translate(512,440) scale(0.52) translate(0,0)" -> 9.6
+t8 "translate(512 440) scale(0.52) translate(-512 -512)" -> 9.6
+t9 "translate(512,440) scale(0.52) translate(-512,-512) rotate(0)" -> 9.6

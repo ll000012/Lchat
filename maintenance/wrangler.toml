@@ -1,0 +1,16 @@
+name = "lchat-media-maintenance"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+# 每天 UTC 16:05（北京时间次日 00:05）执行：先推进 L火花跨天状态，再做媒体清理
+[triggers]
+crons = ["5 16 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "luojf-chat"
+database_id = "86b7ec5b-0da2-423e-8da3-c3bac1560e13"
+
+[vars]
+SUPABASE_URL = "https://wtremlnxbynnycsxivxk.supabase.co"

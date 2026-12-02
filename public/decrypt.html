@@ -1,0 +1,88 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>8 位找回码解密器 · LChat</title>
+  <style>
+    :root { color-scheme: light; --blue:#12b7f5; --ink:#1e3348; --muted:#8b9bad; --line:#e4edf6; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; color: var(--ink);
+      background: radial-gradient(900px 500px at 20% 10%, #dff4ff 0%, transparent 60%),
+                  radial-gradient(700px 400px at 90% 90%, #e9e4ff 0%, transparent 55%), #f4f9fe;
+    }
+    .shell { width: min(520px, 100%); }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; color: #456077; font-size: 13px; }
+    .logo { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
+      color: #fff; font-weight: 800; background: linear-gradient(145deg, #54c9f5, #12a9e5);
+      box-shadow: 0 8px 18px rgba(18, 183, 245, .25); }
+    .card { padding: 26px; border: 1px solid rgba(255,255,255,.8); border-radius: 20px;
+      background: rgba(255,255,255,.92); box-shadow: 0 24px 60px rgba(40, 80, 120, .14); }
+    h1 { margin: 0 0 5px; font-size: 22px; letter-spacing: -.02em; }
+    .sub { margin: 0 0 20px; font-size: 12px; line-height: 1.8; color: var(--muted); }
+    label { display: block; margin: 0 0 7px; font-size: 11px; font-weight: 700; color: #516b82; }
+    input { width: 100%; height: 46px; padding: 0 13px; border: 1px solid var(--line); border-radius: 11px;
+      outline: 0; font: 15px/1 ui-monospace, Consolas, monospace; letter-spacing: .04em; background: #fbfdff; }
+    input:focus { border-color: rgba(18,183,245,.55); box-shadow: 0 0 0 3px rgba(18,183,245,.1); }
+    button { width: 100%; height: 44px; margin-top: 12px; border: 0; border-radius: 11px; cursor: pointer;
+      color: #fff; font-size: 13px; font-weight: 700; background: linear-gradient(135deg, #20bdf0, #0c9fd7);
+      box-shadow: 0 10px 22px rgba(18,183,245,.25); }
+    button:disabled { opacity: .55; cursor: default; }
+    .error { min-height: 17px; margin: 9px 0 0; font-size: 11px; color: #c34f5d; }
+    .result { margin-top: 18px; padding: 16px; border: 1px dashed #cfe7f5; border-radius: 13px; background: #f7fcff; }
+    .result[hidden] { display: none; }
+    .result-label { font-size: 10px; color: #7891a5; }
+    .code { margin: 6px 0 3px; font: 800 34px/1.1 ui-monospace, Consolas, monospace;
+      letter-spacing: .16em; color: #0c87b6; }
+    .counter { font-size: 10px; color: #8aa0b3; }
+    .result-row { display: flex; gap: 8px; margin-top: 12px; }
+    .copy { width: auto; flex: 1; height: 36px; margin: 0; font-size: 11px; background: #e8f7fe; color: #0d86b5; box-shadow: none; }
+    .warn { margin: 14px 0 0; padding: 10px 12px; border-radius: 9px; font-size: 10px; line-height: 1.8;
+      color: #8a6470; background: #fff7f8; }
+    .login { text-align: center; padding: 20px 0 6px; }
+    .login a { display: inline-block; margin-top: 12px; color: var(--blue); font-size: 12px; text-decoration: none; }
+    a.back { display: inline-block; margin-top: 16px; color: #7990a4; font-size: 11px; text-decoration: none; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="brand"><span class="logo">L</span><span>LChat · 开发者工具</span></div>
+    <section class="card">
+      <h1>8 位找回码解密器</h1>
+      <p class="sub">输入用户个人资料里的 18 位恢复盐。每次解密都会生成新的 8 位码，旧码立即失效。</p>
+
+      <div id="loading" class="login">正在检查开发者登录状态…</div>
+
+      <div id="need-login" class="login hidden">
+        <strong>需要开发者账号</strong>
+        <p class="sub">请先登录开发者账号，再打开这个页面。</p>
+        <a href="/">返回登录</a>
+      </div>
+
+      <form id="decrypt-form" class="hidden" novalidate>
+        <label for="salt">18 位恢复盐</label>
+        <input id="salt" maxlength="30" inputmode="numeric" autocomplete="off" placeholder="例如 572786 264304 342042">
+        <button type="submit" id="decrypt-btn">解密并生成新的 8 位码</button>
+        <p id="error" class="error" role="alert"></p>
+      </form>
+
+      <div id="result" class="result" hidden>
+        <div class="result-label">本次 8 位找回码</div>
+        <div id="code" class="code"></div>
+        <div id="counter" class="counter"></div>
+        <div class="result-row">
+          <button type="button" id="copy" class="copy">复制找回码</button>
+        </div>
+      </div>
+
+      <p class="warn">每次点击解密，服务器都会把解读次数加一；只有最后一次生成的码可以用于重置密码。用户成功重置后，本次码也会失效。</p>
+      <a class="back" href="/">← 返回 LChat</a>
+    </section>
+  </main>
+  <script src="/decrypt.js?v=20261101-3"></script>
+</body>
+</html>

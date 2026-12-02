@@ -1,0 +1,19 @@
+﻿{
+  "name": "LChat · 和好友随时聊两句",
+  "short_name": "LChat",
+  "description": "L 风格的轻量文字聊天网站，支持私聊、群聊和云端聊天记录。",
+  "lang": "zh-CN",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#07182c",
+  "theme_color": "#12b7f5",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

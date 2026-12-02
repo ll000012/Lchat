@@ -1,0 +1,66 @@
+# Node
+node_modules/
+**/node_modules/
+
+# Build outputs / delivery
+dist/
+preview/
+release/
+mobile/android/app/build/
+mobile/android/build/
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/ios/App/build/
+mobile/ios/App/Pods/
+mobile/ios/App/App/public/
+mobile/ios/DerivedData/
+
+# PlatformIO / firmware build caches and local logs
+.pio/
+**/.pio/
+.pio-core/
+firmware/.pio-core/
+firmware/**/.pio/
+firmware/**/*.txt
+firmware/**/failarch/
+firmware/**/logo_preview_*.png
+
+# Signing keys — never commit
+*.keystore
+*.jks
+
+# Archives / installers
+*.zip
+*.apk
+*.ipa
+
+# Creative design workspace
+.creative-design/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local secrets
+.dev.vars*
+.env
+.env.*
+
+# Local runtime / test artifacts
+.wrangler/
+backups/
+backup-*.sql
+*.jar
+*.log
+tmp-*
+tmp_*
+d1_probe/
+d1_*.txt
+d1_*.json
+d1_*.err
+luojf-pages-upload.zip
+
+npm_install.txt
+
+# GitHub Actions needs a token with workflow scope
+.github/workflows/

@@ -1,0 +1,7 @@
+typeof r: string isArray: false
+r keys: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29
+r.path type: undefined len: 0
+r.width: undefined r.height: undefined
+getSVG head: <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="410.7861328125" height="161.9921875"><path fill="white" d="M84.18 131.26L11.12 131.26L11.12 28.32L32.07 28.32L32.07 113.78L84.18 113.78L84.18 131.26ZM165.53 93.10L165.53 93.10L185.85 99.55Q181.18 116.54 170.31 
+ic_launcher_foreground.png 432x432 alpha:true mean:9.52 min:0 max:255
+Icon-App-1024x1024@1x.png 1024x1024 alpha:true mean:47.23 min:4 max:246

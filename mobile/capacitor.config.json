@@ -1,0 +1,18 @@
+{
+  "appId": "com.lchat.app",
+  "appName": "LChat",
+  "webDir": "web",
+  "server": {
+    "url": "https://luojf.pages.dev",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#07182c",
+    "allowMixedContent": false
+  },
+  "ios": {
+    "backgroundColor": "#07182c",
+    "contentInset": "automatic"
+  }
+}

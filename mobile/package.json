@@ -1,0 +1,21 @@
+{
+  "name": "lchat-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LChat 聊天应用移动端封装（Capacitor，加载 https://luojf.pages.dev）",
+  "scripts": {
+    "sync": "cap sync",
+    "android:open": "cap open android",
+    "ios:open": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "text-to-svg": "^3.1.5"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0",
+    "sharp": "^0.33.0"
+  }
+}
